@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JITO | Luxury Real Estate Port Harcourt</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: Cinzel (Luxury Serif) & Manrope (Modern Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Animation Libraries -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Supabase SDK -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'jito-gold': '#C5A059',
+                        'jito-gold-light': '#E5C585',
+                        'jito-black': '#0a0a0a',
+                        'jito-dark': '#151515',
+                        'jito-gray': '#F9F9F9',
+                        'jito-text': '#888888',
+                    },
+                    fontFamily: {
+                        'serif': ['"Cinzel"', 'serif'],
+                        'sans': ['"Manrope"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'luxury-gradient': 'linear-gradient(to right bottom, #151515, #0a0a0a)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #0a0a0a;
+            color: #F9F9F9;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #C5A059; border-radius: 3px; }
+
+        /* Page Transitions */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .page-view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Hero Text Clip */
+        .text-reveal-container { overflow: hidden; }
+        .text-reveal { transform: translateY(100%); }
+
+        /* Smooth Image Hover */
+        .prop-card-img {
+            transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .group:hover .prop-card-img {
+            transform: scale(1.05);
+        }
+
+        /* Button Hover Effect */
+        .btn-luxury {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-luxury::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+        .btn-luxury:hover::after {
+            height: 100%;
+        }
+        .btn-luxury:hover {
+            color: #0a0a0a;
+        }
+
+        /* Loader */
+        .loader-ring {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+        }
+        .loader-ring:after {
+            content: " ";
+            display: block;
+            width: 32px;
+            height: 32px;
+            margin: 4px;
+            border-radius: 50%;
+            border: 2px solid #C5A059;
+            border-color: #C5A059 transparent #C5A059 transparent;
+            animation: loader-ring 1.2s linear infinite;
+        }
+        @keyframes loader-ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Modal Transitions */
+        .modal-backdrop {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-panel {
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.active .modal-panel {
+            transform: translateY(0) scale(1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-jito-gold selection:text-black">
+
+    <!-- WhatsApp Floating Action -->
+    <a href="https://wa.me/2349159665404?text=Hello%20JITO,%20I%20wish%20to%20make%20an%20enquiry." 
+       target="_blank"
+       class="fixed bottom-8 right-8 z-50 group">
+        <div class="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-20 group-hover:opacity-40"></div>
+        <div class="relative bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:bg-green-500 transition-all duration-300 transform group-hover:-translate-y-1">
+            <i class="fab fa-whatsapp text-3xl"></i>
+        </div>
+    </a>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-40 top-0 transition-all duration-300 bg-jito-black/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-24">
+                <!-- Logo -->
+                <div class="cursor-pointer z-50" onclick="router('home')">
+                    <span class="font-serif text-3xl font-bold tracking-widest text-white">JITO<span class="text-jito-gold">.</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-12">
+                    <button onclick="router('home')" class="nav-link text-xs uppercase tracking-[0.2em] font-medium text-gray-300 hover:text-jito-gold transition-colors">Home</button>
+                    <button onclick="router('listings')" class="nav-link text-xs uppercase tracking-[0.2em] font-medium text-gray-300 hover:text-jito-gold transition-colors">Properties</button>
+                    <button onclick="router('services')" class="nav-link text-xs uppercase tracking-[0.2em] font-medium text-gray-300 hover:text-jito-gold transition-colors">Services</button>
+                    <button onclick="router('about')" class="nav-link text-xs uppercase tracking-[0.2em] font-medium text-gray-300 hover:text-jito-gold transition-colors">About</button>
+                    <button onclick="router('contact')" class="btn-luxury border border-jito-gold text-jito-gold px-8 py-3 text-xs uppercase tracking-widest font-bold z-10">
+                        Contact
+                    </button>
+                </div>
+
+                <!-- Mobile Toggle -->
+                <div class="md:hidden z-50">
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-jito-gold transition-colors">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-jito-black z-40 transform translate-x-full transition-transform duration-500 ease-in-out flex items-center justify-center">
+        <button onclick="toggleMobileMenu()" class="absolute top-8 right-8 text-white/50 hover:text-white transition-colors">
+            <i class="fas fa-times text-3xl"></i>
+        </button>
+        <div class="flex flex-col items-center space-y-8 text-center">
+            <button onclick="router('home'); toggleMobileMenu()" class="text-3xl font-serif text-white hover:text-jito-gold transition-colors">Home</button>
+            <button onclick="router('listings'); toggleMobileMenu()" class="text-3xl font-serif text-white hover:text-jito-gold transition-colors">Properties</button>
+            <button onclick="router('services'); toggleMobileMenu()" class="text-3xl font-serif text-white hover:text-jito-gold transition-colors">Services</button>
+            <button onclick="router('about'); toggleMobileMenu()" class="text-3xl font-serif text-white hover:text-jito-gold transition-colors">About Us</button>
+            <button onclick="router('contact'); toggleMobileMenu()" class="text-3xl font-serif text-jito-gold">Contact</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="pt-24 min-h-screen">
+        
+        <!-- === VIEW: HOME === -->
+        <section id="view-home" class="page-view active">
+            <!-- Hero -->
+            <div class="relative h-[85vh] flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0 bg-jito-black">
+                    <img src="https://images.unsplash.com/photo-1613545325278-f24b0cae1224?q=80&w=2070&auto=format&fit=crop" 
+                         class="w-full h-full object-cover opacity-40 scale-110" id="hero-img" alt="Luxury Interior">
+                    <div class="absolute inset-0 bg-gradient-to-t from-jito-black via-transparent to-jito-black/40"></div>
+                </div>
+                
+                <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+                    <div class="text-reveal-container mb-4">
+                        <p class="text-reveal text-jito-gold tracking-[0.5em] uppercase text-xs font-bold">Port Harcourt • Nigeria</p>
+                    </div>
+                    <div class="text-reveal-container mb-6">
+                        <h1 class="text-reveal text-5xl md:text-8xl font-serif text-white font-medium leading-tight">
+                            The Art of <br><span class="italic text-jito-gold">Living Well.</span>
+                        </h1>
+                    </div>
+                    <div class="text-reveal-container mb-10">
+                        <p class="text-reveal text-gray-400 text-lg font-light max-w-xl mx-auto leading-relaxed">
+                            Curating exceptional properties for the most discerning clients. Your legacy begins here.
+                        </p>
+                    </div>
+                    <div class="text-reveal-container">
+                        <div class="text-reveal">
+                            <button onclick="router('listings')" class="btn-luxury bg-jito-gold text-jito-black px-10 py-4 font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+                                Explore Portfolio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Preview -->
+            <div class="py-24 px-4 max-w-7xl mx-auto">
+                <div class="flex justify-between items-end mb-16" data-aos="fade-up">
+                    <div>
+                        <h2 class="text-4xl font-serif text-white mb-2">Featured Residences</h2>
+                        <div class="h-[1px] w-24 bg-jito-gold"></div>
+                    </div>
+                    <button onclick="router('listings')" class="hidden md:block text-xs uppercase tracking-widest text-jito-gold hover:text-white transition-colors border-b border-jito-gold pb-1">View All</button>
+                </div>
+
+                <div id="home-featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Javascript Populates This -->
+                    <div class="col-span-full flex justify-center"><div class="loader-ring"></div></div>
+                </div>
+            </div>
+
+            <!-- Mission Statement -->
+            <div class="bg-jito-dark py-24 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-96 h-96 bg-jito-gold/5 rounded-full blur-3xl"></div>
+                <div class="max-w-4xl mx-auto px-4 text-center relative z-10" data-aos="fade-up">
+                    <i class="fas fa-quote-left text-4xl text-jito-gold mb-8 opacity-50"></i>
+                    <h3 class="text-3xl md:text-5xl font-serif leading-snug text-white mb-8">
+                        "We believe real estate is more than a transaction. It is the foundation of your future wealth and comfort."
+                    </h3>
+                    <div class="flex justify-center items-center gap-4">
+                        <img src="Chiamaka.jpg" class="w-24 h-24 rounded-full object-cover border border-jito-gold">
+                        <div class="text-left">
+                            <p class="text-white text-sm font-bold uppercase tracking-widest">Chiamaka R. Lucky</p>
+                            <p class="text-jito-text text-xs">Founder, JITO</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: LISTINGS === -->
+        <section id="view-listings" class="page-view min-h-screen">
+            <div class="bg-jito-dark py-20 px-4 border-b border-white/5">
+                <div class="max-w-7xl mx-auto text-center">
+                    <h1 class="text-4xl md:text-6xl font-serif text-white mb-4" data-aos="fade-down">Exclusive Portfolio</h1>
+                    <p class="text-jito-text max-w-xl mx-auto">Discover our hand-picked selection of properties available for sale and rent.</p>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="sticky top-24 z-30 bg-jito-black/95 backdrop-blur border-b border-white/10 py-4 px-4">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-4 justify-center items-center">
+                    <select id="filter-type" onchange="applyFilters()" class="bg-transparent border border-white/20 text-white text-xs uppercase tracking-wider py-3 px-6 rounded-none focus:border-jito-gold outline-none w-full md:w-auto hover:bg-white/5 transition-colors">
+                        <option value="" class="bg-jito-dark">All Property Types</option>
+                        <option value="House" class="bg-jito-dark">Houses & Duplexes</option>
+                        <option value="Apartment" class="bg-jito-dark">Apartments</option>
+                        <option value="Land" class="bg-jito-dark">Land & Plots</option>
+                    </select>
+                    <select id="filter-status" onchange="applyFilters()" class="bg-transparent border border-white/20 text-white text-xs uppercase tracking-wider py-3 px-6 rounded-none focus:border-jito-gold outline-none w-full md:w-auto hover:bg-white/5 transition-colors">
+                        <option value="" class="bg-jito-dark">All Statuses</option>
+                        <option value="sale" class="bg-jito-dark">For Sale</option>
+                        <option value="rent" class="bg-jito-dark">For Rent</option>
+                    </select>
+                    <select id="filter-location" onchange="applyFilters()" class="bg-transparent border border-white/20 text-white text-xs uppercase tracking-wider py-3 px-6 rounded-none focus:border-jito-gold outline-none w-full md:w-auto hover:bg-white/5 transition-colors">
+                        <option value="" class="bg-jito-dark">All Locations</option>
+                        <!-- Dynamic -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="max-w-7xl mx-auto px-4 py-16">
+                <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Populated via JS -->
+                    <div class="col-span-full text-center py-20"><div class="loader-ring"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: SERVICES === -->
+        <section id="view-services" class="page-view">
+            <div class="relative py-24 bg-jito-black">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="grid md:grid-cols-2 gap-16 items-center mb-24">
+                        <div data-aos="fade-right">
+                            <h2 class="text-4xl md:text-5xl font-serif text-white mb-6">Comprehensive<br><span class="text-jito-gold">Real Estate Solutions</span></h2>
+                            <p class="text-gray-400 leading-relaxed mb-8">
+                                JITO offers a full suite of real estate services tailored to the unique needs of the Nigerian market. From navigating complex land titles to managing high-yield rental assets, we are your strategic partner.
+                            </p>
+                            <button onclick="router('contact')" class="text-jito-gold uppercase text-xs tracking-widest font-bold border-b border-jito-gold pb-1 hover:text-white hover:border-white transition-all">Start a Consultation</button>
+                        </div>
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="bg-jito-dark p-8 border border-white/5 hover:border-jito-gold/50 transition-colors group" data-aos="fade-up">
+                                <i class="fas fa-home text-3xl text-jito-gold mb-4 group-hover:scale-110 transition-transform"></i>
+                                <h3 class="text-xl font-serif text-white mb-2">Property Sales</h3>
+                                <p class="text-sm text-gray-500">Connecting buyers with premium residential and commercial properties.</p>
+                            </div>
+                            <div class="bg-jito-dark p-8 border border-white/5 hover:border-jito-gold/50 transition-colors group" data-aos="fade-up" data-aos-delay="100">
+                                <i class="fas fa-key text-3xl text-jito-gold mb-4 group-hover:scale-110 transition-transform"></i>
+                                <h3 class="text-xl font-serif text-white mb-2">Rentals & Leases</h3>
+                                <p class="text-sm text-gray-500">Seamless rental processes for tenants and guaranteed occupancy for landlords.</p>
+                            </div>
+                            <div class="bg-jito-dark p-8 border border-white/5 hover:border-jito-gold/50 transition-colors group" data-aos="fade-up" data-aos-delay="200">
+                                <i class="fas fa-map-marked-alt text-3xl text-jito-gold mb-4 group-hover:scale-110 transition-transform"></i>
+                                <h3 class="text-xl font-serif text-white mb-2">Land Acquisition</h3>
+                                <p class="text-sm text-gray-500">Secure, verified land sales free from litigation and 'omo onile' issues.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: ABOUT === -->
+        <section id="view-about" class="page-view">
+            <div class="max-w-7xl mx-auto px-4 py-24">
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    <div class="relative" data-aos="fade-right">
+                        <div class="absolute -top-4 -left-4 w-full h-full border border-jito-gold/30"></div>
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full relative z-10 grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div data-aos="fade-left">
+                        <h4 class="text-jito-gold text-xs uppercase tracking-[0.2em] mb-4 font-bold">Who We Are</h4>
+                        <h2 class="text-4xl md:text-5xl font-serif text-white mb-8">Elevating Standards in Port Harcourt.</h2>
+                        <div class="space-y-6 text-gray-400 font-light leading-relaxed">
+                            <p>
+                                JITO was founded with a singular vision: to bring transparency and international standards to the Port Harcourt real estate market. 
+                            </p>
+                            <p>
+                                We understand that buying property in Nigeria can be daunting. Our team of legal and property experts rigorously vets every listing to ensure 100% security for our clients. Whether you are in the diaspora or local, we are your eyes on the ground.
+                            </p>
+                        </div>
+                        <div class="mt-10 grid grid-cols-2 gap-8 border-t border-white/10 pt-8">
+                            <div>
+                                <span class="block text-3xl font-serif text-white">500+</span>
+                                <span class="text-xs uppercase text-jito-gold tracking-widest">Properties Sold</span>
+                            </div>
+                            <div>
+                                <span class="block text-3xl font-serif text-white">98%</span>
+                                <span class="text-xs uppercase text-jito-gold tracking-widest">Client Satisfaction</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: CONTACT === -->
+        <section id="view-contact" class="page-view">
+            <div class="min-h-screen flex items-center bg-jito-black relative">
+                <!-- Background Map or Texture -->
+                <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                
+                <div class="max-w-6xl mx-auto px-4 w-full relative z-10 py-24">
+                    <div class="grid md:grid-cols-2 gap-0 bg-jito-dark shadow-2xl border border-white/5">
+                        <div class="p-12 md:p-16 flex flex-col justify-center bg-white/5 backdrop-blur-sm">
+                            <h2 class="text-4xl font-serif text-white mb-6">Start the Conversation</h2>
+                            <p class="text-gray-400 mb-10">We are ready to help you find your dream property.</p>
+                            
+                            <div class="space-y-8">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-jito-gold/10 flex items-center justify-center text-jito-gold shrink-0">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-white font-serif">Phone</h4>
+                                        <p class="text-gray-500 text-sm">+234 915 966 5404</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-jito-gold/10 flex items-center justify-center text-jito-gold shrink-0">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-white font-serif">Email</h4>
+                                        <p class="text-gray-500 text-sm">chiamakalucky007@gmail.com</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-jito-gold/10 flex items-center justify-center text-jito-gold shrink-0">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-white font-serif">Office</h4>
+                                        <p class="text-gray-500 text-sm">Port Harcourt, Rivers State, Nigeria</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-12 md:p-16 bg-white text-jito-black">
+                            <form id="contactForm" class="space-y-6">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Full Name</label>
+                                    <input type="text" id="contact-name" class="w-full bg-gray-100 border border-gray-200 p-4 text-sm focus:outline-none focus:border-jito-gold transition-colors" placeholder="e.g. Chief Emeka">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Service Required</label>
+                                    <select id="contact-interest" class="w-full bg-gray-100 border border-gray-200 p-4 text-sm focus:outline-none focus:border-jito-gold transition-colors">
+                                        <option>Buying Property</option>
+                                        <option>Selling Property</option>
+                                        <option>Property Management</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Message</label>
+                                    <textarea id="contact-message" rows="4" class="w-full bg-gray-100 border border-gray-200 p-4 text-sm focus:outline-none focus:border-jito-gold transition-colors" placeholder="How can we assist you?"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-jito-black text-white py-4 font-bold uppercase tracking-widest hover:bg-jito-gold hover:text-black transition-all">
+                                    Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white border-t border-white/10 py-16">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col items-center text-center">
+            <h2 class="text-3xl font-serif text-white mb-6 tracking-widest">JITO<span class="text-jito-gold">.</span></h2>
+            <div class="flex gap-8 mb-8 text-xs uppercase tracking-widest text-gray-500">
+                <a onclick="router('home')" class="hover:text-jito-gold cursor-pointer">Home</a>
+                <a onclick="router('listings')" class="hover:text-jito-gold cursor-pointer">Listings</a>
+                <a onclick="router('about')" class="hover:text-jito-gold cursor-pointer">About</a>
+                <a onclick="router('contact')" class="hover:text-jito-gold cursor-pointer">Contact</a>
+            </div>
+            <p class="text-gray-600 text-xs mb-8">
+                &copy; 2024 JITO Real Estate. All rights reserved. <br>
+                <a href="https://adekani.com.ng" class="hover:text-white transition-colors">Built by Adekani</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Property Detail Modal -->
+    <div id="property-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-md">
+        <div class="modal-panel w-full max-w-6xl h-[90vh] bg-jito-dark border border-white/10 shadow-2xl flex flex-col md:flex-row overflow-hidden relative">
+            
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-20 text-white bg-black/50 w-10 h-10 rounded-full hover:bg-white hover:text-black transition-all flex items-center justify-center">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <!-- Image Section -->
+            <div class="w-full md:w-3/5 h-1/2 md:h-full relative bg-black group">
+                <img id="modal-main-image" src="" class="w-full h-full object-cover opacity-90 transition-opacity duration-300">
+                
+                <!-- Nav Arrows -->
+                <button onclick="prevImage()" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-3xl"><i class="fas fa-chevron-left"></i></button>
+                <button onclick="nextImage()" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-3xl"><i class="fas fa-chevron-right"></i></button>
+
+                <!-- Thumbnails overlay -->
+                <div class="absolute bottom-0 left-0 w-full p-4 flex gap-2 overflow-x-auto hide-scrollbar bg-gradient-to-t from-black to-transparent" id="modal-thumbnails"></div>
+            </div>
+
+            <!-- Details Section -->
+            <div class="w-full md:w-2/5 h-1/2 md:h-full overflow-y-auto p-8 md:p-12 flex flex-col bg-jito-dark text-white">
+                <div class="mb-auto">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span id="modal-status" class="bg-jito-gold text-black text-[10px] font-bold uppercase tracking-widest px-2 py-1">For Sale</span>
+                        <span id="modal-type" class="text-gray-400 text-xs uppercase tracking-widest">Villa</span>
+                    </div>
+                    
+                    <h2 id="modal-title" class="text-3xl md:text-4xl font-serif text-white mb-2 leading-tight">Property Title</h2>
+                    <p id="modal-location" class="text-gray-400 flex items-center gap-2 text-sm mb-6"><i class="fas fa-map-marker-alt text-jito-gold"></i> Location</p>
+                    
+                    <div id="modal-price" class="text-2xl font-serif text-jito-gold mb-8">₦0</div>
+
+                    <div class="grid grid-cols-3 gap-4 border-y border-white/10 py-6 mb-8">
+                        <div class="text-center">
+                            <span class="block text-xl font-serif" id="modal-beds">0</span>
+                            <span class="text-[10px] uppercase text-gray-500 tracking-widest">Beds</span>
+                        </div>
+                        <div class="text-center border-l border-white/10">
+                            <span class="block text-xl font-serif" id="modal-baths">0</span>
+                            <span class="text-[10px] uppercase text-gray-500 tracking-widest">Baths</span>
+                        </div>
+                        <div class="text-center border-l border-white/10">
+                            <span class="block text-xl font-serif"><i class="fas fa-check"></i></span>
+                            <span class="text-[10px] uppercase text-gray-500 tracking-widest">Verified</span>
+                        </div>
+                    </div>
+
+                    <div class="prose prose-invert prose-sm text-gray-400 font-light leading-relaxed mb-8" id="modal-description">
+                        <!-- Desc -->
+                    </div>
+                </div>
+
+                <a id="modal-cta" href="#" target="_blank" class="w-full bg-white text-black py-4 font-bold uppercase tracking-widest hover:bg-jito-gold transition-colors text-center flex items-center justify-center gap-3">
+                    <i class="fab fa-whatsapp"></i> Schedule Viewing
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- AOS JS (Fixed: Added Script) -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Logic -->
+    <script>
+        // === SUPABASE CONFIGURATION (REQUIRED) ===
+        // Replace with your actual project keys
+        const SUPABASE_URL = 'https://vggpmbemzzvoeizugfty.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZ3BtYmVtenp2b2VpenVnZnR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc5ODQ3NTEsImV4cCI6MjA4MzU2MDc1MX0.HVAqELm-XGnL6E2WtM68_TS1p3YsIqYF0dW6g05_YqQ';
+        
+        let sbClient;
+        try {
+            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (e) {
+            console.error("Supabase Init Error: Ensure you have replaced the placeholders.");
+        }
+
+        // --- STATE ---
+        let allProperties = [];
+        let currentModalImages = [];
+        let currentImageIndex = 0;
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Safe Init for AOS
+            if(typeof AOS !== 'undefined') {
+                AOS.init({ duration: 1000, once: true, offset: 50 });
+            }
+            
+            initGSAP();
+            fetchProperties();
+            
+            // Contact Form
+            document.getElementById('contactForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('contact-name').value;
+                const interest = document.getElementById('contact-interest').value;
+                const msg = document.getElementById('contact-message').value;
+                const text = `Hello JITO, I am ${name}. I am interested in ${interest}. Message: ${msg}`;
+                window.open(`https://wa.me/2349159665404?text=${encodeURIComponent(text)}`, '_blank');
+            });
+        });
+
+        function initGSAP() {
+            if(typeof gsap !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+                
+                // Hero Animations
+                gsap.to(".text-reveal", {
+                    y: 0,
+                    duration: 1.5,
+                    stagger: 0.2,
+                    ease: "power4.out",
+                    delay: 0.5
+                });
+                
+                gsap.to("#hero-img", {
+                    scale: 1,
+                    duration: 10,
+                    ease: "none"
+                });
+            }
+        }
+
+        // --- ROUTING (Single File Multi-Page Feel) ---
+        function router(viewId) {
+            // Hide all views
+            document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+            // Show target
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('translate-x-full');
+            // Scroll top
+            window.scrollTo(0, 0);
+            // Refresh AOS
+            setTimeout(() => {
+                if(typeof AOS !== 'undefined') AOS.refresh();
+            }, 300);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('translate-x-full');
+        }
+
+        // --- DATA FETCHING ---
+        async function fetchProperties() {
+            if(!sbClient) return;
+
+            try {
+                const { data, error } = await sbClient.from('properties').select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                allProperties = data || [];
+                
+                populateLocationFilter();
+                renderListings(allProperties);
+                renderFeatured(allProperties);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('listings-grid').innerHTML = '<div class="col-span-full text-center text-red-500">Failed to load properties. Check console for details.</div>';
+            }
+        }
+
+        function renderListings(props) {
+            const grid = document.getElementById('listings-grid');
+            grid.innerHTML = '';
+            
+            if (props.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-gray-500">No properties match your criteria.</div>';
+                return;
+            }
+
+            props.forEach((prop, i) => {
+                const img = prop.images?.[0] || 'https://via.placeholder.com/600x400?text=JITO';
+                const price = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumSignificantDigits: 3 }).format(prop.price);
+                
+                const card = document.createElement('div');
+                card.className = "group cursor-pointer bg-jito-dark border border-white/5 hover:border-jito-gold/30 transition-all duration-500 overflow-hidden";
+                card.setAttribute("data-aos", "fade-up");
+                card.onclick = () => openModal(prop);
+                
+                card.innerHTML = `
+                    <div class="relative h-72 overflow-hidden">
+                        <img src="${img}" class="prop-card-img w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-white text-black text-[10px] font-bold uppercase tracking-widest px-2 py-1">${prop.listing_type}</div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="text-xl font-serif text-white truncate group-hover:text-jito-gold transition-colors">${prop.title}</h3>
+                        </div>
+                        <p class="text-jito-text text-xs uppercase tracking-wider mb-4">${prop.location}</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <p class="text-jito-gold font-serif text-lg">${price}</p>
+                            <div class="flex gap-3 text-xs text-gray-500">
+                                <span><i class="fas fa-bed"></i> ${prop.bedrooms}</span>
+                                <span><i class="fas fa-bath"></i> ${prop.bathrooms}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderFeatured(props) {
+            // Logic: take first 3 or specifically marked 'featured' if we had that column
+            // For now, take first 3
+            const featured = props.slice(0, 3);
+            const container = document.getElementById('home-featured-grid');
+            container.innerHTML = '';
+
+            featured.forEach((prop, i) => {
+                const img = prop.images?.[0] || 'https://via.placeholder.com/600x400';
+                const price = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumSignificantDigits: 3 }).format(prop.price);
+
+                const card = document.createElement('div');
+                card.className = "group cursor-pointer";
+                card.setAttribute("data-aos", "fade-up");
+                card.setAttribute("data-aos-delay", i * 100);
+                card.onclick = () => openModal(prop);
+
+                card.innerHTML = `
+                    <div class="h-96 relative overflow-hidden mb-4">
+                        <img src="${img}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-end border-b border-white/20 pb-2 mb-2">
+                            <h3 class="text-2xl font-serif text-white group-hover:text-jito-gold transition-colors">${prop.title}</h3>
+                            <p class="text-jito-gold">${price}</p>
+                        </div>
+                        <p class="text-xs uppercase tracking-widest text-gray-500">${prop.location}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- FILTERS & MODALS (Same Logic, New UI) ---
+        function populateLocationFilter() {
+            const locations = [...new Set(allProperties.map(p => p.location))];
+            const select = document.getElementById('filter-location');
+            locations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                opt.className = "bg-jito-dark";
+                select.appendChild(opt);
+            });
+        }
+
+        function applyFilters() {
+            const type = document.getElementById('filter-type').value;
+            const status = document.getElementById('filter-status').value;
+            const loc = document.getElementById('filter-location').value;
+
+            const filtered = allProperties.filter(p => {
+                return (!type || p.type === type) &&
+                       (!status || p.listing_type === status) &&
+                       (!loc || p.location === loc);
+            });
+            renderListings(filtered);
+        }
+
+        function openModal(prop) {
+            currentModalImages = prop.images?.length ? prop.images : ['https://via.placeholder.com/600x400'];
+            currentImageIndex = 0;
+            
+            // Text
+            document.getElementById('modal-title').textContent = prop.title;
+            document.getElementById('modal-location').innerHTML = `<i class="fas fa-map-marker-alt text-jito-gold"></i> ${prop.location}`;
+            document.getElementById('modal-price').textContent = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(prop.price);
+            document.getElementById('modal-status').textContent = prop.listing_type === 'rent' ? 'For Rent' : 'For Sale';
+            document.getElementById('modal-type').textContent = prop.type;
+            document.getElementById('modal-beds').textContent = prop.bedrooms;
+            document.getElementById('modal-baths').textContent = prop.bathrooms;
+            document.getElementById('modal-description').textContent = prop.description || "No description available.";
+            
+            // Link
+            const link = `https://wa.me/2349159665404?text=I am interested in ${encodeURIComponent(prop.title)}`;
+            document.getElementById('modal-cta').href = link;
+
+            updateModalImage();
+            renderModalThumbnails();
+
+            document.getElementById('property-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('property-modal').classList.remove('active');
+        }
+
+        function updateModalImage() {
+            const img = document.getElementById('modal-main-image');
+            img.style.opacity = 0;
+            setTimeout(() => {
+                img.src = currentModalImages[currentImageIndex];
+                img.style.opacity = 1;
+            }, 200);
+            
+            // Update thumbs active state
+            const thumbs = document.getElementById('modal-thumbnails').children;
+            Array.from(thumbs).forEach((t, i) => {
+                if(i === currentImageIndex) t.classList.add('border-jito-gold', 'opacity-100');
+                else t.classList.remove('border-jito-gold', 'opacity-100');
+            });
+        }
+
+        function renderModalThumbnails() {
+            const container = document.getElementById('modal-thumbnails');
+            container.innerHTML = '';
+            currentModalImages.forEach((src, i) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = "h-16 w-24 object-cover border-2 border-transparent opacity-60 hover:opacity-100 cursor-pointer transition-all";
+                img.onclick = () => { currentImageIndex = i; updateModalImage(); };
+                container.appendChild(img);
+            });
+        }
+
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % currentModalImages.length;
+            updateModalImage();
+        }
+        function prevImage() {
+            currentImageIndex = (currentImageIndex - 1 + currentModalImages.length) % currentModalImages.length;
+            updateModalImage();
+        }
+    </script>
+</body>
+</html>
